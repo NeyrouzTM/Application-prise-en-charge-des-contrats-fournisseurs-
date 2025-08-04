@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${fournisseur.id} ? 'Modifier le Fournisseur' : 'Nouveau Fournisseur' + ' - Gestion des Contrats'">Fournisseur - Gestion des Contrats</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 0.75rem 1rem;
+            border-radius: 0.375rem;
+            margin: 0.25rem 0;
+        }
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            color: white;
+            background-color: rgba(255,255,255,0.1);
+        }
+        .main-content {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+        }
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+        }
+        .logo-preview {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 2px dashed #dee2e6;
+        }
+        .logo-upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .logo-upload-area:hover {
+            border-color: #667eea;
+            background-color: #f8f9ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <div class="text-center mb-4">
+                        <img src="/images/cni.jpg" alt="Logo CNI" width="60" height="60" style="object-fit:contain;">
+                    </div>
+                    
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/dashboard}">
+                                <i class="fas fa-tachometer-alt me-2"></i>
+                                Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/contrats}">
+                                <i class="fas fa-file-contract me-2"></i>
+                                Contrats
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" th:href="@{/fournisseurs}">
+                                <i class="fas fa-building me-2"></i>
+                                Fournisseurs
+                            </a>
+                        </li>
+                        <li class="nav-item mt-3">
+                            <form th:action="@{/logout}" method="post" class="d-inline">
+                                <button type="submit" class="nav-link btn btn-link text-start w-100">
+                                    <i class="fas fa-sign-out-alt me-2"></i>
+                                    Déconnexion
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+                <div class="pt-3">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+                        <h1 class="h2" th:text="${fournisseur.id} ? 'Modifier le Fournisseur' : 'Nouveau Fournisseur'">Nouveau Fournisseur</h1>
+                        <div class="btn-toolbar mb-2 mb-md-0">
+                            <a href="/fournisseurs" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i> Retour
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Supplier Form -->
+                    <div class="card">
+                        <div class="card-body">
+                            <form th:action="${fournisseur.id != null} ? @{/fournisseurs/update/{id}(id=${fournisseur.id})} : @{/fournisseurs/save}" 
+                                  th:object="${fournisseur}" method="post" enctype="multipart/form-data" 
+                                  class="needs-validation" novalidate>
+                                
+                                <div class="row">
+                                    <!-- Logo Upload -->
+                                    <div class="col-md-4">
+                                        <h5 class="mb-3">Logo</h5>
+                                        <div class="logo-upload-area" onclick="document.getElementById('logoFile').click()">
+                                            <div th:if="${fournisseur.logo != null and fournisseur.logo.length > 0}">
+                                                <img th:src="${fournisseur.logoDataUrl}" 
+                                                     class="logo-preview mb-2" alt="Logo">
+                                            </div>
+                                            <div th:unless="${fournisseur.logo != null and fournisseur.logo.length > 0}">
+                                                <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                            </div>
+                                            <p class="text-muted mb-0">
+                                                <span th:if="${fournisseur.logo != null and fournisseur.logo.length > 0}">Cliquez pour changer le logo</span>
+                                                <span th:unless="${fournisseur.logo != null and fournisseur.logo.length > 0}">Cliquez pour ajouter un logo</span>
+                                            </p>
+                                            <small class="text-muted">JPG, PNG (max 2MB)</small>
+                                        </div>
+                                        <input type="file" id="logoFile" name="logoFile" accept="image/*" 
+                                               style="display: none;" onchange="previewLogo(this)">
+                                    </div>
+
+                                    <!-- Supplier Information -->
+                                    <div class="col-md-8">
+                                        <h5 class="mb-3">Informations du Fournisseur</h5>
+                                        
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="raisonSociale" class="form-label">Raison Sociale *</label>
+                                                    <input type="text" class="form-control" id="raisonSociale" th:field="*{raisonSociale}" required>
+                                                    <div class="invalid-feedback">
+                                                        La raison sociale est obligatoire.
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="matriculeFiscale" class="form-label">Matricule Fiscale *</label>
+                                                    <input type="text" class="form-control" id="matriculeFiscale" th:field="*{matriculeFiscale}" 
+                                                           th:readonly="${fournisseur.id != null}" required>
+                                                    <div class="invalid-feedback">
+                                                        Le matricule fiscale est obligatoire.
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="numeroTelephone" class="form-label">Numéro de Téléphone *</label>
+                                                    <input type="tel" class="form-control" id="numeroTelephone" th:field="*{numeroTelephone}" required>
+                                                    <div class="invalid-feedback">
+                                                        Le numéro de téléphone est obligatoire.
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label for="email" class="form-label">Email</label>
+                                                    <input type="email" class="form-control" id="email" th:field="*{email}">
+                                                    <div class="invalid-feedback">
+                                                        Veuillez entrer un email valide.
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <hr class="my-4">
+
+                                <!-- Submit Buttons -->
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a href="/fournisseurs" class="btn btn-outline-secondary">
+                                        <i class="fas fa-times me-1"></i> Annuler
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i>
+                                        <span th:text="${fournisseur.id} ? 'Modifier' : 'Créer'">Créer</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Form validation and logo preview -->
+    <script>
+        // Form validation
+        (function() {
+            'use strict';
+            window.addEventListener('load', function() {
+                var forms = document.getElementsByClassName('needs-validation');
+                var validation = Array.prototype.filter.call(forms, function(form) {
+                    form.addEventListener('submit', function(event) {
+                        if (form.checkValidity() === false) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                        form.classList.add('was-validated');
+                    }, false);
+                });
+            }, false);
+        })();
+
+        // Logo preview
+        function previewLogo(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var uploadArea = document.querySelector('.logo-upload-area');
+                    uploadArea.innerHTML = `
+                        <img src="${e.target.result}" class="logo-preview mb-2" alt="Logo">
+                        <p class="text-muted mb-0">Cliquez pour changer le logo</p>
+                        <small class="text-muted">JPG, PNG (max 2MB)</small>
+                    `;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+</body>
+</html> 

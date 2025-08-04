@@ -1,0 +1,5 @@
+model\TypeContrat.class
+org\example\Main.class
+dao\ConnexionBDD.class
+com\contrat\service\EmailService.class
+view\ContratUI.class

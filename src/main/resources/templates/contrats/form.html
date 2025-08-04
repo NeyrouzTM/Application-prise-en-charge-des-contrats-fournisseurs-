@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${contrat.id} ? 'Modifier le Contrat' : 'Nouveau Contrat' + ' - Gestion des Contrats'">Contrat - Gestion des Contrats</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 0.75rem 1rem;
+            border-radius: 0.375rem;
+            margin: 0.25rem 0;
+        }
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            color: white;
+            background-color: rgba(255,255,255,0.1);
+        }
+        .main-content {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+        }
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <div class="text-center mb-4">
+                        <img src="/images/cni.jpg" alt="Logo CNI" width="60" height="60" style="object-fit:contain;">
+                    </div>
+                    
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/dashboard}">
+                                <i class="fas fa-tachometer-alt me-2"></i>
+                                Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" th:href="@{/contrats}">
+                                <i class="fas fa-file-contract me-2"></i>
+                                Contrats
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/fournisseurs}">
+                                <i class="fas fa-building me-2"></i>
+                                Fournisseurs
+                            </a>
+                        </li>
+                        <li class="nav-item mt-3">
+                            <form th:action="@{/logout}" method="post" class="d-inline">
+                                <button type="submit" class="nav-link btn btn-link text-start w-100">
+                                    <i class="fas fa-sign-out-alt me-2"></i>
+                                    Déconnexion
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+                <div class="pt-3">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+                        <h1 class="h2" th:text="${contrat.id} ? 'Modifier le Contrat' : 'Nouveau Contrat'">Nouveau Contrat</h1>
+                        <div class="btn-toolbar mb-2 mb-md-0">
+                            <a href="/contrats" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-1"></i> Retour
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Contract Form -->
+                    <div class="card">
+                        <div class="card-body">
+                            <form th:action="${contrat.id} ? @{/contrats/{id}(id=${contrat.id})} : @{/contrats}" 
+                                  th:object="${contrat}" method="post" class="needs-validation" novalidate>
+                                
+                                <div class="row">
+                                    <!-- Basic Information -->
+                                    <div class="col-md-6">
+                                        <h5 class="mb-3">Informations Générales</h5>
+                                        
+                                        <div class="mb-3">
+                                            <label for="reference" class="form-label">Référence *</label>
+                                            <input type="text" class="form-control" id="reference" th:field="*{reference}" 
+                                                   th:readonly="${contrat.id != null}" required>
+                                            <div class="invalid-feedback">
+                                                La référence est obligatoire.
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="objet" class="form-label">Objet *</label>
+                                            <textarea class="form-control" id="objet" th:field="*{objet}" rows="3" required></textarea>
+                                            <div class="invalid-feedback">
+                                                L'objet est obligatoire.
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="type" class="form-label">Type *</label>
+                                            <select class="form-select" id="type" th:field="*{type}" required>
+                                                <option value="">Sélectionner un type</option>
+                                                <option value="SERVICES">Services</option>
+                                                <option value="FOURNITURES">Fournitures</option>
+                                                <option value="TRAVAUX">Travaux</option>
+                                            </select>
+                                            <div class="invalid-feedback">
+                                                Le type est obligatoire.
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="categorie" class="form-label">Catégorie *</label>
+                                            <input type="text" class="form-control" id="categorie" th:field="*{categorie}" required>
+                                            <div class="invalid-feedback">
+                                                La catégorie est obligatoire.
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="structureBeneficiaire" class="form-label">Structure Bénéficiaire *</label>
+                                            <input type="text" class="form-control" id="structureBeneficiaire" th:field="*{structureBeneficiaire}" required>
+                                            <div class="invalid-feedback">
+                                                La structure bénéficiaire est obligatoire.
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Financial Information -->
+                                    <div class="col-md-6">
+                                        <h5 class="mb-3">Informations Financières</h5>
+                                        
+                                        <div class="mb-3">
+                                            <label for="fournisseurId" class="form-label">Fournisseur *</label>
+                                            <select class="form-select" id="fournisseurId" name="fournisseurId" required>
+                                                <option value="">Sélectionner un fournisseur</option>
+                                                <option th:each="fournisseur : ${fournisseurs}" 
+                                                        th:value="${fournisseur.id}" 
+                                                        th:text="${fournisseur.raisonSociale}"
+                                                        th:selected="${contrat.fournisseur != null && contrat.fournisseur.id == fournisseur.id}">Fournisseur</option>
+                                            </select>
+                                            <div class="invalid-feedback">
+                                                Le fournisseur est obligatoire.
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="montant" class="form-label">Montant (DT) *</label>
+                                            <input type="number" class="form-control" id="montant" th:field="*{montant}" 
+                                                   step="0.01" min="0" required>
+                                            <div class="invalid-feedback">
+                                                Le montant est obligatoire et doit être positif.
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="typePaiement" class="form-label">Type de Paiement</label>
+                                            <select class="form-select" id="typePaiement" th:field="*{typePaiement}">
+                                                <option value="">Sélectionner un type</option>
+                                                <option value="MENSUEL">Mensuel</option>
+                                                <option value="TRIMESTRIEL">Trimestriel</option>
+                                                <option value="ANNUEL">Annuel</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="statut" class="form-label">Statut</label>
+                                            <select class="form-select" id="statut" th:field="*{statut}">
+                                                <option value="ACTIF">Actif</option>
+                                                <option value="RESILIE">Résilié</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="renouvelable" th:field="*{renouvelable}">
+                                                <label class="form-check-label" for="renouvelable">
+                                                    Contrat renouvelable
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <!-- Dates -->
+                                    <div class="col-12">
+                                        <h5 class="mb-3">Dates</h5>
+                                        <div class="row">
+                                            <div class="col-md-4">
+                                                <div class="mb-3">
+                                                    <label for="dateSignature" class="form-label">Date de Signature *</label>
+                                                    <input type="date" class="form-control" id="dateSignature" th:field="*{dateSignature}" required>
+                                                    <div class="invalid-feedback">
+                                                        La date de signature est obligatoire.
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="mb-3">
+                                                    <label for="dateDebut" class="form-label">Date de Début *</label>
+                                                    <input type="date" class="form-control" id="dateDebut" th:field="*{dateDebut}" required>
+                                                    <div class="invalid-feedback">
+                                                        La date de début est obligatoire.
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="mb-3">
+                                                    <label for="dateFin" class="form-label">Date de Fin *</label>
+                                                    <input type="date" class="form-control" id="dateFin" th:field="*{dateFin}" required>
+                                                    <div class="invalid-feedback">
+                                                        La date de fin est obligatoire.
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <hr class="my-4">
+
+                                <!-- Submit Buttons -->
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a href="/contrats" class="btn btn-outline-secondary">
+                                        <i class="fas fa-times me-1"></i> Annuler
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i>
+                                        <span th:text="${contrat.id} ? 'Modifier' : 'Créer'">Créer</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Form validation -->
+    <script>
+        // Form validation
+        (function() {
+            'use strict';
+            window.addEventListener('load', function() {
+                var forms = document.getElementsByClassName('needs-validation');
+                var validation = Array.prototype.filter.call(forms, function(form) {
+                    form.addEventListener('submit', function(event) {
+                        if (form.checkValidity() === false) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                        form.classList.add('was-validated');
+                    }, false);
+                });
+            }, false);
+        })();
+    </script>
+</body>
+</html> 
